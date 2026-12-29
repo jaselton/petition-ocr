@@ -6,6 +6,7 @@
 !build.mjs
 !playwright.config.js
 !README.md
+!/LICENSE
 !src/
 !src/*.js
 !src/*.jsx

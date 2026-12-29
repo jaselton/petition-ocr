@@ -51,6 +51,8 @@ const bundled = Object.entries(assets)
   )
   .join("\n");
 const notices = [
+  "Petition OCR",
+  read("LICENSE", "utf8").trimEnd(),
   "Petition OCR • Third-party notices",
   "Tesseract language data, English and Spanish (Apache-2.0). Packaged by @tesseract.js-data (MIT).",
   "The application bundles PDF.js, Tesseract.js, their workers and supporting libraries. Apache-2.0 also applies to idb-keyval.",

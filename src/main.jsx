@@ -628,13 +628,13 @@ function App() {
             className="link"
             onClick={() =>
               download(
-                "Third-party-notices.txt",
+                "Petition-OCR-licenses.txt",
                 document.getElementById("notices").textContent,
                 "text/plain",
               )
             }
           >
-            Third-party notices
+            License and notices
           </button>
         </footer>
         <dialog ref={dialog} className="exports">

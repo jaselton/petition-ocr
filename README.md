@@ -59,4 +59,8 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Open `dist/Petition-OCR.html`. Browser tests use a disconnected context and synthetic data. To run them against installed Google Chrome, use `CHROME=1 npm run test:browser` on macOS or Linux. Third-party notices are available from the app footer.
+Open `dist/Petition-OCR.html`. Browser tests use a disconnected context and synthetic data. To run them against installed Google Chrome, use `CHROME=1 npm run test:browser` on macOS or Linux. The app footer includes the license and third-party notices.
+
+## License
+
+Petition OCR is available under the [MIT License](LICENSE). The [Institutional Integrity Audit tools](tools/integrity_audit/LICENSE) retain their original MIT copyright notice.
