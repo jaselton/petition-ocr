@@ -26,7 +26,7 @@ import {
   waiting,
   active,
 } from "./records.js";
-import { detect, rotate, imageOf, crop } from "./scans.js";
+import { detect, irvingForScan, rotate, imageOf, crop } from "./scans.js";
 
 const pct = (x) => x * 100 + "%";
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
@@ -333,16 +333,31 @@ export function Layout({
         <small>01 &nbsp; / &nbsp; LAYOUT</small>
         <h2>Set the writing area</h2>
         <div className="row">
-          <button className="preset" onClick={() => change(irving())}>
+          <button
+            className="preset"
+            onClick={() =>
+              run(async () => change(await irvingForScan(p.image)))
+            }
+          >
             Irving · 10 rows
           </button>
           <button onClick={() => change(template())}>General grid</button>
         </div>
         {hasIdBox(l) && (
-          <p className="hint">
-            Irving layout. By default, check the signature and ID box visually.
-            OCR skips those fields and the preprinted city.
-          </p>
+          <div>
+            <p className="hint">
+              Check the first and last rows. OCR skips the signature, city and
+              ID by default.
+            </p>
+            <button
+              className="link"
+              onClick={() => change(irving(l.top < 0.28))}
+            >
+              {l.top < 0.28
+                ? "Use earlier Irving grid"
+                : "Use current Irving grid"}
+            </button>
+          </div>
         )}
         <p>
           Drag the corners around the rows, excluding headers. Move the vertical

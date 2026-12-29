@@ -34,8 +34,13 @@ export const template = () => ({
     { label: "Signature", end: 1, skip: true },
   ],
 });
-// The body of the supplied landscape sheet is slightly offset from its header.
-export function irving() {
+// Calibrate to writing cells, excluding the header and the affidavit.
+// Normalized coordinates let the two grids scale with scan resolution.
+export function irving(earlier = false) {
+  const edges = earlier
+    ? [96, 237, 560, 913, 1362, 1513, 1676, 1946]
+    : [73, 219.5, 550, 913.5, 1375.5, 1530.5, 1697.5, 1974];
+  const width = edges.at(-1) - edges[0];
   const labels = [
     "Date signed",
     "Signature",
@@ -46,14 +51,14 @@ export function irving() {
     "DOB or voter number",
   ];
   return {
-    left: 96 / 2048,
-    right: 1946 / 2048,
-    top: 380 / 1250,
-    bottom: 903 / 1250,
+    left: edges[0] / 2048,
+    right: edges.at(-1) / 2048,
+    top: earlier ? 380 / 1250 : 319.5 / 1243,
+    bottom: earlier ? 903 / 1250 : 888 / 1243,
     count: 10,
-    columns: [237, 560, 913, 1362, 1513, 1676, 1946].map((x, i) => ({
+    columns: edges.slice(1).map((x, i) => ({
       label: labels[i],
-      end: (x - 96) / 1850,
+      end: (x - edges[0]) / width,
       skip: [1, 4, 6].includes(i),
     })),
   };

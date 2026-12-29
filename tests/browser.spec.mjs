@@ -181,58 +181,69 @@ test("a second reading preserves machine output and reopens review", async ({
   expect(project.pages[0].rows[0].raw[0]).toBe("");
   expect(project.pages[0].rows[0].status).toBe("Pending");
 });
-test("ten-row preset reads only enabled cells on a fictional landscape scan", async ({
-  page,
-}) => {
-  const url = await page.evaluate(() => {
-    const doc = document.createElement("canvas");
-    doc.width = 2048;
-    doc.height = 1250;
-    const ctx = doc.getContext("2d");
-    ctx.fillStyle = "white";
-    ctx.fillRect(0, 0, 2048, 1250);
-    ctx.fillStyle = "#151515";
-    ctx.font = "22px Arial, sans-serif";
-    const edges = [96, 237, 560, 913, 1362, 1513, 1676, 1946];
-    for (let i = 0; i < 10; i++) {
-      const top = 380 + i * 52.3;
-      const entry = [
-        "02/12/26",
-        "X",
-        "Mira Example",
-        110 + i + " Sample Lane",
-        "IRVING, TX",
-        "75000",
-        "HIDDEN",
-      ];
-      entry.forEach((text, k) => {
-        ctx.strokeRect(edges[k], top, edges[k + 1] - edges[k], 52.3);
-        if (i !== 4 || k === 4) ctx.fillText(text, edges[k] + 12, top + 34);
-      });
-    }
-    return doc.toDataURL("image/png");
-  });
-  await page
-    .locator("input[type=file]")
-    .first()
-    .setInputFiles({
-      name: "fictional.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(url.split(",")[1], "base64"),
-    });
-  await click(page, "Irving · 10 rows");
-  await click(page, "Read this page");
-  await expect(
-    page.getByRole("heading", { name: "Line 1 of 10", exact: true }),
-  ).toBeVisible({ timeout: 30000 });
-  const { rows } = JSON.parse(await download(page, "Save project")).pages[0];
-  for (const [i, row] of rows.entries()) {
-    expect(row.status).toBe("Pending");
-    for (const k of [1, 4, 6]) expect(row.raw[k]).toBe("");
-    if (i === 4) expect(row.raw.join("")).toBe("");
-    else {
-      expect(row.raw[2]).toContain("Mira");
-      expect(row.raw[3]).toContain(String(110 + i));
-    }
-  }
-});
+for (const earlier of [false, true]) {
+  test(
+    "ten-row preset reads only enabled cells on the " +
+      (earlier ? "earlier" : "current") +
+      " Irving grid",
+    async ({ page }) => {
+      const url = await page.evaluate((earlier) => {
+        const doc = document.createElement("canvas");
+        doc.width = 2048;
+        doc.height = earlier ? 1250 : 1243;
+        const ctx = doc.getContext("2d");
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, doc.width, doc.height);
+        ctx.fillStyle = "#151515";
+        ctx.font = "22px Arial, sans-serif";
+        const edges = earlier
+          ? [96, 237, 560, 913, 1362, 1513, 1676, 1946]
+          : [73, 220, 550, 914, 1376, 1531, 1698, 1974];
+        const step = earlier ? 52.3 : 56.85;
+        for (let i = 0; i < 10; i++) {
+          const top = (earlier ? 380 : 319.5) + i * step;
+          const entry = [
+            "02/12/26",
+            "X",
+            "Mira Example",
+            110 + i + " Sample Lane",
+            "IRVING, TX",
+            "75000",
+            "HIDDEN",
+          ];
+          entry.forEach((text, k) => {
+            ctx.strokeRect(edges[k], top, edges[k + 1] - edges[k], step);
+            if (i !== 4 || k === 4) ctx.fillText(text, edges[k] + 12, top + 34);
+          });
+        }
+        return doc.toDataURL("image/png");
+      }, earlier);
+      await page
+        .locator("input[type=file]")
+        .first()
+        .setInputFiles({
+          name: "fictional.png",
+          mimeType: "image/png",
+          buffer: Buffer.from(url.split(",")[1], "base64"),
+        });
+      await click(page, "Irving · 10 rows");
+      await click(page, "Read this page");
+      await expect(
+        page.getByRole("heading", { name: "Line 1 of 10", exact: true }),
+      ).toBeVisible({ timeout: 30000 });
+      const { rows, layout } = JSON.parse(await download(page, "Save project"))
+        .pages[0];
+      expect(layout.top).toBeCloseTo(earlier ? 380 / 1250 : 319.5 / 1243, 5);
+      expect(layout.bottom).toBeCloseTo(earlier ? 903 / 1250 : 888 / 1243, 5);
+      for (const [i, row] of rows.entries()) {
+        expect(row.status).toBe("Pending");
+        for (const k of [1, 4, 6]) expect(row.raw[k]).toBe("");
+        if (i === 4) expect(row.raw.join("")).toBe("");
+        else {
+          expect(row.raw[2]).toContain("Mira");
+          expect(row.raw[3]).toContain(String(110 + i));
+        }
+      }
+    },
+  );
+}

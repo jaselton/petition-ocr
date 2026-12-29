@@ -1,6 +1,7 @@
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import { createWorker, PSM } from "tesseract.js";
 import {
+  irving,
   manualRows,
   newPage,
   MAX_PAGES,
@@ -211,7 +212,7 @@ function peaks(values, min) {
   }
   return result;
 }
-export async function detect(src, old) {
+async function gridPixels(src) {
   const img = await imageOf(src),
     w = img.width,
     h = img.height,
@@ -222,6 +223,37 @@ export async function detect(src, old) {
     ys = new Uint32Array(h);
   for (let i = 0; i < w * h; i++)
     if (pixels[4 * i + 1] < 158) ys[Math.floor(i / w)]++;
+  return { w, h, pixels, ys };
+}
+
+// Choose the earlier geometry only when most of its eleven horizontal rules
+// are visible and the current template fits fewer of them.
+export async function irvingForScan(src) {
+  const { w, h, ys } = await gridPixels(src);
+  const radius = Math.max(2, Math.ceil(h * 0.0035));
+  function matches(grid) {
+    let hits = 0;
+    for (let row = 0; row <= grid.count; row++) {
+      const center = Math.round(
+        h * (grid.top + ((grid.bottom - grid.top) * row) / grid.count),
+      );
+      if (
+        ys
+          .subarray(center - radius, center + radius + 1)
+          .some((width) => width > w * 0.26)
+      )
+        hits++;
+    }
+    return hits;
+  }
+  const current = irving(),
+    earlier = irving(true),
+    oldScore = matches(earlier);
+  return oldScore >= 7 && oldScore > matches(current) ? earlier : current;
+}
+
+export async function detect(src, old) {
+  const { w, h, pixels, ys } = await gridPixels(src);
   const lines = peaks(ys, w * 0.48);
   let best = [];
   for (let i = 0; i < lines.length - 1; i++) {
