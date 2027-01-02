@@ -1,5 +1,11 @@
 # Petition OCR
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="launch-still.webp">
+  <img src="launch.webp" width="100%" alt="Petition OCR. Check each line before export.">
+</picture>
+
+
 Turn scanned petition sheets into a spreadsheet, one checked line at a time. The app runs in a browser on your computer. The download includes English and Spanish OCR, a PDF reader and a fictional practice sheet. No account, server or API key is needed.
 
 **[Download the offline app](https://github.com/jaselton/petition-ocr/releases/latest/download/Petition-OCR.html)** · [Irving ten-row guide](docs/irving.md) · [Batch checks and assistant workflow](docs/tools.md)
